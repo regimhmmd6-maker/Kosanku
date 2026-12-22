@@ -30,7 +30,19 @@ Database ini menggunakan Supabase PostgreSQL. Anda dapat melihat dan mengubah ba
 2. Salin **Project URL**.
 3. Salin **Publishable key** (key yang biasanya berawalan `sb_publishable_`).
 4. Kirim hanya dua nilai itu melalui percakapan ini agar saya bisa menghubungkannya ke Flutter.
-5. **Jangan pernah mengirim database password, secret key, atau service_role key.** Key publik aman ditanam di aplikasi hanya jika Row Level Security dan policy sudah benar. SQL schema ini mengaktifkan RLS.
+5. **Jangan pernah mengirim database password, secret key, atau service_role key.** Key publik aman dipakai aplikasi hanya jika Row Level Security dan policy sudah benar. SQL schema ini mengaktifkan RLS.
+
+## Memasukkan konfigurasi untuk build APK
+Aplikasi akan memakai database online hanya jika kedua variabel ini ditambahkan ke GitHub:
+1. Buka repository GitHub **Kosanku**.
+2. Pilih **Settings** → **Secrets and variables** → **Actions** → tab **Variables**.
+3. Klik **New repository variable**.
+4. Buat variable bernama `SUPABASE_URL`, isi dengan Project URL dari Supabase.
+5. Buat variable bernama `SUPABASE_PUBLISHABLE_KEY`, isi dengan Publishable key dari Supabase (bukan secret key).
+6. Setelah kedua variable tersimpan, buka **Actions** → **Build APK Kosanku** → **Run workflow** → **Run workflow**.
+7. Setelah status **Success**, unduh artifact `kosanku-release-apk`. APK baru ini yang berisi koneksi ke database online.
+
+Tanpa kedua variable tersebut, build masih berjalan dalam mode pratinjau/demo dan tidak menyimpan reservasi online.
 
 ## Mengelola data
 - Buka **Table Editor > rooms** untuk mengubah harga, kapasitas, jumlah unit, atau status aktif kamar.
