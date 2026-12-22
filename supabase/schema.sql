@@ -286,7 +286,7 @@ language plpgsql
 stable
 security definer
 set search_path = public
-as $
+as $$
 begin
   if not public.is_kosanku_staff() then
     raise exception 'Akses petugas diperlukan.';
@@ -302,7 +302,7 @@ begin
   where r.created_at::date >= p_start_date
     and r.created_at::date < p_end_date;
 end;
-$;
+$$;
 
 create or replace function public.get_kosanku_booking_status(p_booking_code text)
 returns table (
