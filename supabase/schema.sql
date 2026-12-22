@@ -53,6 +53,9 @@ create table if not exists public.reservations (
 
 alter table public.reservations add column if not exists payment_status text not null default 'unpaid' check (payment_status in ('unpaid', 'paid', 'refunded'));
 
+alter table public.reservations
+  add column if not exists guest_id uuid references public.guests(id) on delete set null;
+
 create index if not exists reservations_room_dates_idx
   on public.reservations (room_id, check_in, check_out);
 create index if not exists reservations_status_idx
@@ -268,6 +271,39 @@ revoke all on function public.get_room_availability(date, date) from public;
 grant execute on function public.is_kosanku_admin() to authenticated;
 grant execute on function public.get_room_availability(date, date) to anon, authenticated;
 
+create or replace function public.get_kosanku_report_summary(
+  p_start_date date,
+  p_end_date date
+)
+returns table (
+  total_reservations bigint,
+  pending_reservations bigint,
+  checked_in_reservations bigint,
+  paid_revenue bigint,
+  total_guests bigint
+)
+language plpgsql
+stable
+security definer
+set search_path = public
+as $
+begin
+  if not public.is_kosanku_staff() then
+    raise exception 'Akses petugas diperlukan.';
+  end if;
+  return query
+  select
+    count(*)::bigint,
+    count(*) filter (where r.status = 'pending')::bigint,
+    count(*) filter (where r.status = 'checked_in')::bigint,
+    coalesce(sum(r.total_amount) filter (where r.payment_status = 'paid'), 0)::bigint,
+    coalesce(sum(r.guests), 0)::bigint
+  from public.reservations r
+  where r.created_at::date >= p_start_date
+    and r.created_at::date < p_end_date;
+end;
+$;
+
 create or replace function public.get_kosanku_booking_status(p_booking_code text)
 returns table (
   booking_code text,
@@ -294,9 +330,11 @@ $$;
 revoke all on function public.is_kosanku_staff() from public;
 revoke all on function public.create_kosanku_reservation(uuid, text, text, text, date, date, integer) from public;
 revoke all on function public.get_kosanku_booking_status(text) from public;
+revoke all on function public.get_kosanku_report_summary(date, date) from public;
 grant execute on function public.is_kosanku_staff() to authenticated;
 grant execute on function public.create_kosanku_reservation(uuid, text, text, text, date, date, integer) to anon, authenticated;
 grant execute on function public.get_kosanku_booking_status(text) to anon, authenticated;
+grant execute on function public.get_kosanku_report_summary(date, date) to authenticated;
 
 -- IMPORTANT:
 -- 1) Create your first user in Supabase Authentication > Users.
