@@ -533,7 +533,7 @@ class _KosankuHomeState extends State<KosankuHome> {
       Chip(label:Text(r.available>0?'Tersedia (${r.available} kamar)':'Tidak tersedia'),backgroundColor:r.available>0?const Color(0xFFDDEFE7):const Color(0xFFFFEBD1),side:BorderSide.none),
       Row(children:[
         Expanded(child:Text('${rupiah(r.price)}/malam',style:const TextStyle(color:green,fontSize:19,fontWeight:FontWeight.bold))),
-        FilledButton(style:goldStyle,onPressed:r.available<1?null:()=>setState(()=>{selectedRoom=r;page=3;}),child:const Text('Pesan Sekarang')),
+        FilledButton(style:goldStyle,onPressed:r.available<1?null:()=>setState(() { selectedRoom=r; if(guests>r.capacity) guests=r.capacity; page=3; }),child:const Text('Pesan Sekarang')),
       ]),
     ])));
 
