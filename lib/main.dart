@@ -92,8 +92,8 @@ class _KosankuHomeState extends State<KosankuHome> {
       child: Padding(padding: const EdgeInsets.all(16), child: Column(children: [
         Row(children: [Expanded(child: dateBox('Tanggal Check-in', start, () => pick(true))), const SizedBox(width:10), Expanded(child: dateBox('Tanggal Check-out', end, () => pick(false)))]),
         const SizedBox(height:8), Row(children: [const Text('Jumlah tamu', style: TextStyle(color:muted)), const Spacer(),
-          IconButton(onPressed: () => setState(() => guests = (guests-1).clamp(1,8)), icon: const Icon(Icons.remove_circle_outline)),
-          Text('$guests Dewasa'), IconButton(onPressed: () => setState(() => guests = (guests+1).clamp(1,8)), icon: const Icon(Icons.add_circle_outline))]),
+          IconButton(onPressed: () => setState(() => guests = (guests-1).clamp(1,8).toInt()), icon: const Icon(Icons.remove_circle_outline)),
+          Text('$guests Dewasa'), IconButton(onPressed: () => setState(() => guests = (guests+1).clamp(1,8).toInt()), icon: const Icon(Icons.add_circle_outline))]),
         SizedBox(width:double.infinity, child: FilledButton(style: goldStyle, onPressed: () => setState(() => page=1), child: const Text('Cari Kamar Tersedia'))),
       ])))),
     Padding(padding: const EdgeInsets.fromLTRB(20,0,20,24), child: Column(crossAxisAlignment:CrossAxisAlignment.start, children: [
@@ -116,7 +116,7 @@ class _KosankuHomeState extends State<KosankuHome> {
       const SizedBox(height:12),Text(r.name,style:const TextStyle(fontSize:21,fontWeight:FontWeight.bold)),Text(r.detail,style:const TextStyle(color:muted)),
       Chip(label:Text('Tersedia (${r.available} kamar)'),backgroundColor:const Color(0xFFDDEFE7),side:BorderSide.none),
       Row(children:[Expanded(child:Text('${rupiah(r.price)}/malam',style:const TextStyle(color:green,fontSize:19,fontWeight:FontWeight.bold))),
-        FilledButton(style:goldStyle,onPressed:()=>setState(()=>{selectedRoom=r,page=3}),child:const Text('Pesan Sekarang'))]),
+        FilledButton(style:goldStyle,onPressed:()=>setState(() { selectedRoom=r; page=3; }),child:const Text('Pesan Sekarang'))]),
     ])));
   Widget field(String label, TextEditingController c, String hint, {TextInputType type=TextInputType.text}) => Padding(padding:const EdgeInsets.only(bottom:13),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
     Text(label,style:const TextStyle(color:muted,fontWeight:FontWeight.w600)),const SizedBox(height:6),TextField(controller:c,keyboardType:type,decoration:InputDecoration(hintText:hint)),
@@ -131,7 +131,7 @@ class _KosankuHomeState extends State<KosankuHome> {
       const SizedBox(height:16),summary(r),const SizedBox(height:16),
       SizedBox(height:50,child:FilledButton(style:goldStyle,onPressed:(){
         if(name.text.trim().isEmpty||phone.text.trim().isEmpty||nights<1||guests>r.capacity){notify('Lengkapi data, periksa tanggal, dan sesuaikan jumlah tamu dengan kapasitas kamar.');return;}
-        setState(()=>{bookingCode='KSK-${DateTime.now().millisecondsSinceEpoch}',page=4});
+        setState(() { bookingCode='KSK-${DateTime.now().millisecondsSinceEpoch}'; page=4; });
       },child:const Text('Kirim Reservasi'))),
     ]);
   }
