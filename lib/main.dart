@@ -149,7 +149,7 @@ class _KosankuHomeState extends State<KosankuHome> {
   Future<void> _refreshRooms() async {
     if (!live) return;
     try {
-      final rows = await db.from('rooms').select().eq('is_active', true).order('price_per_night');
+      final rows = await db.from('rooms').select().order('price_per_night');
       final availabilityRows = await db.rpc('get_room_availability', params: {
         'p_check_in': date(start),
         'p_check_out': date(end),
@@ -543,6 +543,9 @@ class _KosankuHomeState extends State<KosankuHome> {
   ]));
 
   Widget bookingFormPage(){
+    if (rooms.isEmpty) return ListView(padding:const EdgeInsets.all(18),children:[
+      const Text('Belum ada tipe kamar aktif. Silakan hubungi petugas.'),
+    ]);
     final room=selectedRoom??rooms.first;
     return ListView(padding:const EdgeInsets.all(18),children:[
       const Text('Formulir Reservasi',style:TextStyle(fontSize:27,fontWeight:FontWeight.bold)),
