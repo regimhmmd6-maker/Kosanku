@@ -198,12 +198,12 @@ language sql
 stable
 security definer
 set search_path = public
-as $
+as $$
   select exists (
     select 1 from public.profiles p
     where p.id = auth.uid() and p.role = 'admin'
   );
-$;
+$$;
 
 drop policy if exists "admins can manage profiles" on public.profiles;
 create policy "admins can manage profiles"
@@ -220,7 +220,7 @@ language sql
 stable
 security definer
 set search_path = public
-as $
+as $$
   select rm.id,
     greatest(rm.total_units - count(r.id)::integer, 0) as available_units
   from public.rooms rm
@@ -232,7 +232,7 @@ as $
   where rm.is_active = true
     and p_check_out > p_check_in
   group by rm.id, rm.total_units;
-$;
+$$;
 
 revoke all on function public.is_kosanku_admin() from public;
 revoke all on function public.get_room_availability(date, date) from public;
