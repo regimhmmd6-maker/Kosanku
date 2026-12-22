@@ -109,7 +109,7 @@ class _KosankuHomeState extends State<KosankuHome> {
   String? staffName;
   List<Room> rooms = List.of(demoRooms);
   List<Map<String,dynamic>> reservationsData = [];
-  List<Map<String,dynamic>> guestsData = [];
+  List<Map<String,dynamic>> guestsData = [];\n  Map<String,dynamic>? reportSummary;
 
   final nameController = TextEditingController();
   final phoneController = TextEditingController();
@@ -178,11 +178,17 @@ class _KosankuHomeState extends State<KosankuHome> {
           .select('id,booking_code,guest_name,guest_phone,guest_email,check_in,check_out,guests,total_amount,status,payment_status,created_at,rooms(name)')
           .order('created_at', ascending:false).limit(100),
         db.from('guests').select('id,full_name,phone,email,created_at,updated_at').order('full_name'),
+        db.rpc('get_kosanku_report_summary', params: {
+          'p_start_date': date(DateTime(DateTime.now().year, DateTime.now().month, 1)),
+          'p_end_date': date(DateTime.now().add(const Duration(days: 1))),
+        }),
       ]);
       if (!mounted) return;
+      final summaryRows = results[2] as List<dynamic>;
       setState(() {
         reservationsData = (results[0] as List<dynamic>).map((e)=>Map<String,dynamic>.from(e as Map)).toList();
         guestsData = (results[1] as List<dynamic>).map((e)=>Map<String,dynamic>.from(e as Map)).toList();
+        reportSummary = summaryRows.isNotEmpty ? Map<String,dynamic>.from(summaryRows.first as Map) : null;
       });
     } catch (e) {
       notify('Tidak bisa memuat data petugas. Pastikan akun memiliki role staff/admin. $e');
@@ -748,20 +754,25 @@ class _KosankuHomeState extends State<KosankuHome> {
   ]);
 
   Widget reportsPage(){
-    final paid=live?reservationsData.where((r)=>r['payment_status']=='paid').fold<int>(0,(sum,r)=>sum+((r['total_amount'] as num?)?.toInt()??0)):58400000;
-    final count=live?reservationsData.length:124;
-    final pending=live?reservationsData.where((r)=>r['status']=='pending').length:5;
+    final report = reportSummary ?? const <String,dynamic>{};
+    final paid = live ? (report['paid_revenue'] as num?)?.toInt() ?? 0 : 58400000;
+    final count = live ? (report['total_reservations'] as num?)?.toInt() ?? 0 : 124;
+    final pending = live ? (report['pending_reservations'] as num?)?.toInt() ?? 0 : 5;
+    final checkedIn = live ? (report['checked_in_reservations'] as num?)?.toInt() ?? 0 : 8;
+    final guestsCount = live ? (report['total_guests'] as num?)?.toInt() ?? 0 : 36;
     return staffPage('Laporan & Data Master',[
       modeNotice(),
-      const Text('Ringkasan Reservasi',style:TextStyle(fontSize:22,fontWeight:FontWeight.bold)),
+      const Text('Ringkasan Bulan Ini',style:TextStyle(fontSize:22,fontWeight:FontWeight.bold)),
       Wrap(spacing:10,runSpacing:10,children:[
         stat('$count','Total Reservasi'),
         stat('$pending','Menunggu Konfirmasi'),
+        stat('$checkedIn','Sedang Check-in'),
         stat(rupiah(paid),'Pendapatan Dibayar'),
-        stat('${rooms.length}','Tipe Kamar Aktif'),
+        stat('$guestsCount','Total Tamu'),
+        stat('${rooms.length}','Tipe Kamar'),
       ]),
       const SizedBox(height:12),
-      const Text('Pendapatan dihitung dari reservasi dengan status pembayaran Sudah Dibayar.',style:TextStyle(color:muted)),
+      const Text('Data laporan diambil dari reservasi pada bulan berjalan. Pendapatan menghitung transaksi yang ditandai sudah dibayar.',style:TextStyle(color:muted)),
       const SizedBox(height:12),
       FilledButton(style:greenStyle,onPressed:_refreshAll,child:const Text('Perbarui Laporan')),
     ]);
