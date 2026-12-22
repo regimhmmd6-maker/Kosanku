@@ -537,9 +537,9 @@ class _KosankuHomeState extends State<KosankuHome> {
       ]),
     ])));
 
-  Widget field(String label,TextEditingController controller,String hint,{TextInputType type=TextInputType.text})=>Padding(padding:const EdgeInsets.only(bottom:13),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+  Widget field(String label,TextEditingController controller,String hint,{TextInputType type=TextInputType.text,bool obscure=false})=>Padding(padding:const EdgeInsets.only(bottom:13),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
     Text(label,style:const TextStyle(color:muted,fontWeight:FontWeight.w600)),
-    const SizedBox(height:6),TextField(controller:controller,keyboardType:type,decoration:InputDecoration(hintText:hint)),
+    const SizedBox(height:6),TextField(controller:controller,keyboardType:type,obscureText:obscure,decoration:InputDecoration(hintText:hint)),
   ]));
 
   Widget bookingFormPage(){
@@ -608,7 +608,7 @@ class _KosankuHomeState extends State<KosankuHome> {
     modeNotice(),
     if(live)...[
       field('Email Petugas',staffEmailController,'admin@email.com',type:TextInputType.emailAddress),
-      field('Password',staffPasswordController,'Masukkan password',type:TextInputType.visiblePassword),
+      field('Password',staffPasswordController,'Masukkan password',type:TextInputType.visiblePassword,obscure:true),
       FilledButton(style:greenStyle,onPressed:busy?null:_signInStaff,child:const Text('Masuk ke Dashboard')),
       const SizedBox(height:10),
       const Text('Akun harus dibuat melalui Supabase Authentication dan diberi role admin/staff di tabel profiles.',style:TextStyle(color:muted)),
