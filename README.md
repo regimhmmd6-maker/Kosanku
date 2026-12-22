@@ -1,21 +1,30 @@
 # Kosanku Flutter
 
-Aplikasi prototipe reservasi penginapan Kosanku dengan tampilan hijau tua, krem, dan aksen emas yang mengikuti referensi desain.
+Aplikasi reservasi penginapan Kosanku dengan desain hijau tua, krem, dan aksen emas. Project ini sudah disiapkan untuk menggunakan database Supabase melalui paket Flutter resmi.
 
-## Isi aplikasi
-- Beranda tamu, pemilihan tanggal dan jumlah tamu.
-- Daftar Standard Room, Deluxe Room, dan Family Suite.
-- Form reservasi, ringkasan pesanan, dan kode booking demo.
-- Pengecekan status booking yang dibuat selama sesi aplikasi.
-- Dashboard resepsionis, data reservasi demo, master kamar, data tamu, dan laporan contoh.
+## Fitur aplikasi
+- Tamu: beranda, kalender check-in/check-out, daftar kamar, reservasi online, kode booking, dan cek status booking.
+- Petugas: login dengan Supabase Auth, dashboard, pencarian reservasi, ubah status reservasi/pembayaran, kelola kamar, daftar tamu, dan ringkasan laporan.
+- Data kamar, tamu, dan reservasi tersimpan di PostgreSQL Supabase saat konfigurasi database diaktifkan.
+- Build APK otomatis menggunakan GitHub Actions.
 
-## Mengunduh APK
+## Setup database
+Ikuti petunjuk lengkap di [DATABASE_SETUP.md](DATABASE_SETUP.md). Jalankan SQL dari [supabase/schema.sql](supabase/schema.sql) di Supabase SQL Editor, lalu tambahkan GitHub repository variables:
+- `SUPABASE_URL`
+- `SUPABASE_PUBLISHABLE_KEY`
+
+Sampai project Supabase dan kedua variable tersebut dikonfigurasi, aplikasi tetap berjalan dalam mode demo lokal. Jangan memasukkan database password, service_role key, atau secret key ke APK.
+
+## Build APK
 1. Buka tab **Actions**.
 2. Pilih workflow **Build APK Kosanku**.
-3. Klik **Run workflow** untuk menjalankan build manual (push ke main juga memicu build).
-4. Buka run yang berstatus hijau **Success**.
-5. Di bagian **Artifacts**, unduh **kosanku-release-apk**.
-6. Ekstrak file ZIP dan instal `app-release.apk` pada Android.
+3. Klik **Run workflow**.
+4. Setelah status **Success**, unduh artifact **kosanku-release-apk**.
+5. Ekstrak ZIP dan instal `app-release.apk` pada perangkat Android.
 
-## Batasan prototipe
-Belum ada backend atau database. Data reservasi dan statistik bersifat contoh/lokal, tidak tersinkron antarperangkat, dan tidak dijamin tersimpan setelah aplikasi ditutup. Login petugas, otorisasi, pembayaran, validasi ketersediaan real-time, serta pencegahan double booking belum tersedia. Jangan gunakan untuk transaksi atau reservasi produksi sebelum fitur tersebut diterapkan.
+## Catatan keamanan dan operasional
+- RLS (Row Level Security) aktif pada tabel.
+- Akun staf harus dibuat melalui Supabase Authentication dan diberi role `staff` atau `admin` di tabel `profiles`.
+- Jangan mengaktifkan pendaftaran akun publik untuk petugas.
+- Pembayaran pada aplikasi hanya mencatat status manual; belum terhubung dengan payment gateway.
+- Sebelum penggunaan operasional, uji RLS, backup, pemulihan data, dan alur reservasi di project terpisah.
