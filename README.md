@@ -1,20 +1,21 @@
 # Kosanku Flutter
 
-Prototipe aplikasi reservasi penginapan Kosanku, mengikuti referensi visual berwarna hijau tua, krem, dan aksen emas.
+Aplikasi prototipe reservasi penginapan Kosanku dengan tampilan hijau tua, krem, dan aksen emas yang mengikuti referensi desain.
 
-## Fitur prototipe
-- Beranda, pemilihan tanggal, jumlah tamu, dan daftar kamar.
-- Formulir reservasi, ringkasan pesanan, dan kode booking demo.
-- Pengecekan status booking untuk booking yang dibuat pada sesi aplikasi.
-- Dashboard resepsionis, daftar reservasi contoh, data kamar, data tamu, dan laporan contoh.
-- GitHub Actions untuk membangun APK Android release.
+## Isi aplikasi
+- Beranda tamu, pemilihan tanggal dan jumlah tamu.
+- Daftar Standard Room, Deluxe Room, dan Family Suite.
+- Form reservasi, ringkasan pesanan, dan kode booking demo.
+- Pengecekan status booking yang dibuat selama sesi aplikasi.
+- Dashboard resepsionis, data reservasi demo, master kamar, data tamu, dan laporan contoh.
 
-## Build APK
-1. Buka tab Actions.
-2. Pilih workflow Build APK Kosanku.
-3. Klik Run workflow untuk menjalankan build manual.
-4. Setelah status workflow hijau, buka run tersebut dan unduh artifact kosanku-release-apk.
-5. Ekstrak ZIP dan instal app-release.apk pada perangkat Android.
+## Mengunduh APK
+1. Buka tab **Actions**.
+2. Pilih workflow **Build APK Kosanku**.
+3. Klik **Run workflow** untuk menjalankan build manual (push ke main juga memicu build).
+4. Buka run yang berstatus hijau **Success**.
+5. Di bagian **Artifacts**, unduh **kosanku-release-apk**.
+6. Ekstrak file ZIP dan instal `app-release.apk` pada Android.
 
 ## Batasan prototipe
-Belum ada backend atau database. Data reservasi dan statistik masih contoh/lokal, tidak sinkron antarperangkat, dan tidak dijamin tersimpan setelah aplikasi ditutup. Login petugas, otorisasi, pembayaran, validasi ketersediaan real-time, serta pencegahan double booking belum tersedia. Jangan gunakan untuk transaksi atau reservasi produksi sebelum fitur-fitur tersebut diterapkan.
+Belum ada backend atau database. Data reservasi dan statistik bersifat contoh/lokal, tidak tersinkron antarperangkat, dan tidak dijamin tersimpan setelah aplikasi ditutup. Login petugas, otorisasi, pembayaran, validasi ketersediaan real-time, serta pencegahan double booking belum tersedia. Jangan gunakan untuk transaksi atau reservasi produksi sebelum fitur tersebut diterapkan.
