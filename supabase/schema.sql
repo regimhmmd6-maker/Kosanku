@@ -173,7 +173,7 @@ begin
 
   v_total := v_room.price_per_night * (p_check_out - p_check_in);
   v_booking_code := 'KSK-' || to_char(current_timestamp, 'YYYYMMDD') || '-' ||
-                    upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 6));
+                    upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 10));
 
   insert into public.reservations (
     booking_code, room_id, guest_name, guest_phone, guest_email,
@@ -190,6 +190,54 @@ begin
   return next;
 end;
 $$;
+
+
+create or replace function public.is_kosanku_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $
+  select exists (
+    select 1 from public.profiles p
+    where p.id = auth.uid() and p.role = 'admin'
+  );
+$;
+
+drop policy if exists "admins can manage profiles" on public.profiles;
+create policy "admins can manage profiles"
+on public.profiles for all to authenticated
+using (public.is_kosanku_admin())
+with check (public.is_kosanku_admin());
+
+create or replace function public.get_room_availability(
+  p_check_in date,
+  p_check_out date
+)
+returns table (room_id uuid, available_units integer)
+language sql
+stable
+security definer
+set search_path = public
+as $
+  select rm.id,
+    greatest(rm.total_units - count(r.id)::integer, 0) as available_units
+  from public.rooms rm
+  left join public.reservations r
+    on r.room_id = rm.id
+   and r.status in ('pending', 'confirmed', 'checked_in')
+   and r.check_in < p_check_out
+   and r.check_out > p_check_in
+  where rm.is_active = true
+    and p_check_out > p_check_in
+  group by rm.id, rm.total_units;
+$;
+
+revoke all on function public.is_kosanku_admin() from public;
+revoke all on function public.get_room_availability(date, date) from public;
+grant execute on function public.is_kosanku_admin() to authenticated;
+grant execute on function public.get_room_availability(date, date) to anon, authenticated;
 
 create or replace function public.get_kosanku_booking_status(p_booking_code text)
 returns table (
