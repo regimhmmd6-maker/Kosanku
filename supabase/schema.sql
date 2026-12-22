@@ -118,18 +118,6 @@ create policy "users can read their own profile"
 on public.profiles for select to authenticated
 using (id = auth.uid() or public.is_kosanku_staff());
 
-drop policy if exists "admins can manage profiles" on public.profiles;
-create policy "admins can manage profiles"
-on public.profiles for all to authenticated
-using (
-  exists (select 1 from public.profiles admin_profile
-          where admin_profile.id = auth.uid() and admin_profile.role = 'admin')
-)
-with check (
-  exists (select 1 from public.profiles admin_profile
-          where admin_profile.id = auth.uid() and admin_profile.role = 'admin')
-);
-
 grant select on public.rooms to anon, authenticated;
 grant insert, update, delete on public.rooms to authenticated;
 grant select, insert, update, delete on public.reservations to authenticated;
@@ -224,25 +212,6 @@ end;
 $$;
 
 
-create or replace function public.is_kosanku_admin()
-returns boolean
-language sql
-stable
-security definer
-set search_path = public
-as $$
-  select exists (
-    select 1 from public.profiles p
-    where p.id = auth.uid() and p.role = 'admin'
-  );
-$$;
-
-drop policy if exists "admins can manage profiles" on public.profiles;
-create policy "admins can manage profiles"
-on public.profiles for all to authenticated
-using (public.is_kosanku_admin())
-with check (public.is_kosanku_admin());
-
 create or replace function public.get_room_availability(
   p_check_in date,
   p_check_out date
@@ -266,9 +235,7 @@ as $$
   group by rm.id, rm.total_units;
 $$;
 
-revoke all on function public.is_kosanku_admin() from public;
 revoke all on function public.get_room_availability(date, date) from public;
-grant execute on function public.is_kosanku_admin() to authenticated;
 grant execute on function public.get_room_availability(date, date) to anon, authenticated;
 
 create or replace function public.get_kosanku_report_summary(
