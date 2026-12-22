@@ -41,6 +41,8 @@ create table if not exists public.reservations (
   constraint reservations_valid_dates check (check_out > check_in)
 );
 
+alter table public.reservations add column if not exists payment_status text not null default 'unpaid' check (payment_status in ('unpaid', 'paid', 'refunded'));
+
 create index if not exists reservations_room_dates_idx
   on public.reservations (room_id, check_in, check_out);
 create index if not exists reservations_status_idx
