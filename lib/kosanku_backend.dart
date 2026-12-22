@@ -1,13 +1,14 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Compile-time Supabase configuration. The publishable key is safe for
-/// client use only when Row Level Security and database policies are enabled.
+/// Supabase client configuration supplied at build time with --dart-define.
+/// The publishable key is intended for client applications; never use a
+/// service_role or secret key in a mobile app.
 class KosankuBackend {
   static const projectUrl = String.fromEnvironment('SUPABASE_URL');
   static const publishableKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
 
   static bool get enabled =>
-      projectUrl.isNotEmpty && publishableKey.isNotEmpty;
+      projectUrl.startsWith('https://') && publishableKey.isNotEmpty;
 
   static SupabaseClient get client => Supabase.instance.client;
 
