@@ -22,8 +22,18 @@ create table if not exists public.profiles (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.guests (
+  id uuid primary key default gen_random_uuid(),
+  full_name text not null,
+  phone text not null unique,
+  email text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 create table if not exists public.reservations (
   id uuid primary key default gen_random_uuid(),
+  guest_id uuid references public.guests(id) on delete set null,
   booking_code text not null unique,
   room_id uuid not null references public.rooms(id),
   guest_name text not null,
@@ -74,6 +84,7 @@ $$;
 
 alter table public.rooms enable row level security;
 alter table public.profiles enable row level security;
+alter table public.guests enable row level security;
 alter table public.reservations enable row level security;
 
 drop policy if exists "active rooms are visible to visitors" on public.rooms;
@@ -84,6 +95,12 @@ using (is_active = true);
 drop policy if exists "staff can manage rooms" on public.rooms;
 create policy "staff can manage rooms"
 on public.rooms for all to authenticated
+using (public.is_kosanku_staff())
+with check (public.is_kosanku_staff());
+
+drop policy if exists "staff can manage guests" on public.guests;
+create policy "staff can manage guests"
+on public.guests for all to authenticated
 using (public.is_kosanku_staff())
 with check (public.is_kosanku_staff());
 
@@ -113,6 +130,7 @@ with check (
 grant select on public.rooms to anon, authenticated;
 grant insert, update, delete on public.rooms to authenticated;
 grant select, insert, update, delete on public.reservations to authenticated;
+grant select, insert, update, delete on public.guests to authenticated;
 grant select, insert, update, delete on public.profiles to authenticated;
 
 create or replace function public.create_kosanku_reservation(
@@ -134,6 +152,7 @@ declare
   v_active_count integer;
   v_booking_code text;
   v_total bigint;
+  v_guest_id uuid;
 begin
   if coalesce(trim(p_guest_name), '') = '' then
     raise exception 'Nama tamu wajib diisi.';
@@ -173,15 +192,23 @@ begin
     raise exception 'Kamar tidak tersedia pada tanggal tersebut.';
   end if;
 
+  insert into public.guests (full_name, phone, email)
+  values (trim(p_guest_name), trim(p_guest_phone), nullif(trim(coalesce(p_guest_email, '')), ''))
+  on conflict (phone) do update
+    set full_name = excluded.full_name,
+        email = excluded.email,
+        updated_at = now()
+  returning id into v_guest_id;
+
   v_total := v_room.price_per_night * (p_check_out - p_check_in);
   v_booking_code := 'KSK-' || to_char(current_timestamp, 'YYYYMMDD') || '-' ||
                     upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 10));
 
   insert into public.reservations (
-    booking_code, room_id, guest_name, guest_phone, guest_email,
+    booking_code, room_id, guest_id, guest_name, guest_phone, guest_email,
     check_in, check_out, guests, total_amount, status
   ) values (
-    v_booking_code, p_room_id, trim(p_guest_name), trim(p_guest_phone),
+    v_booking_code, p_room_id, v_guest_id, trim(p_guest_name), trim(p_guest_phone),
     nullif(trim(coalesce(p_guest_email, '')), ''),
     p_check_in, p_check_out, p_guests, v_total, 'pending'
   );
